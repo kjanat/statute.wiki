@@ -1,5 +1,3 @@
-This page mirrors [`docs/cloudflare.md`](https://github.com/kjanat/statute/blob/master/docs/cloudflare.md) on `master`. A pinned release may differ; the in-tree copy is authoritative.
-
 This guide covers the operational details of deploying statute as an origin server behind a Cloudflare proxy. It covers what `BehindCloudflare()` does, when to choose HTTP-01 vs DNS-01, the Cloudflare-side settings each requires, and the failure modes you'll hit if any of them are wrong.
 
 ## TL;DR

@@ -1,5 +1,3 @@
-This page mirrors [`docs/e2e.md`](https://github.com/kjanat/statute/blob/master/docs/e2e.md) on `master`. A pinned release may differ; the in-tree copy is authoritative.
-
 The `e2e/` tree runs the compiled Statute binary across real network
 boundaries: separate server, client, and origin processes in Docker
 containers on a private network, in all four server/client topologies

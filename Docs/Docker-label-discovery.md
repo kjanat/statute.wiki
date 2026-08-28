@@ -1,5 +1,3 @@
-This page mirrors [`docs/docker.md`](https://github.com/kjanat/statute/blob/master/docs/docker.md) on `master`. A pinned release may differ; the in-tree copy is authoritative.
-
 The Docker provider is statute's one deliberately dynamic corner. The fact
 that discovery happens — the socket, the network, the opt-in policy — is
 declared in code and validated at startup like everything else, but the

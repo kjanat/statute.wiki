@@ -1,14 +1,20 @@
 ### [Home](./Home)
 
-### [Docs](./Docs)
+#### Running it
 
-- [Running behind Cloudflare](./Docs%3A-Running-behind-Cloudflare)
-- [Docker label discovery](./Docs%3A-Docker-label-discovery)
-- [Observability](./Docs%3A-Observability)
-- [Production deployment](./Docs%3A-Production-deployment)
-- [Comparison](./Docs%3A-Comparison-with-nginx%2C-Caddy-and-Traefik)
-- [Black-box e2e lane](./Docs%3A-Black-box-e2e-lane)
-- [Agent development harness](./Docs%3A-Agent-development-harness)
+- [Behind Cloudflare](./Running-behind-Cloudflare)
+- [Docker label discovery](./Docker-label-discovery)
+- [Observability](./Observability)
+- [Production deployment](./Production-deployment)
+
+#### Choosing it
+
+- [Comparison](./Comparison-with-nginx%2C-Caddy-and-Traefik)
+
+#### Working on it
+
+- [Black-box e2e lane](./Black-box-e2e-lane)
+- [Agent development harness](./Agent-development-harness)
 
 ### [Design](./Design)
 

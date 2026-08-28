@@ -1,5 +1,3 @@
-This page mirrors [`docs/observability.md`](https://github.com/kjanat/statute/blob/master/docs/observability.md) on `master`. A pinned release may differ; the in-tree copy is authoritative.
-
 statute exposes three observability channels: structured access logs, Prometheus metrics, and OpenTelemetry traces. They are independently optional but should all be enabled in production. This document covers what each emits, what to scrape and alert on, and how to size sample rates.
 
 ## Access log

@@ -1,5 +1,3 @@
-This page mirrors [`docs/agent-harness.md`](https://github.com/kjanat/statute/blob/master/docs/agent-harness.md) on `master`. A pinned release may differ; the in-tree copy is authoritative.
-
 Statute uses a small architecture-first harness for AI-assisted changes. The goal is
 not more ceremony. The goal is to stop a locally reasonable PR from quietly moving
 behavior onto the wrong shared object and making the next three PRs pay for it.

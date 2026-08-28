@@ -1,6 +1,6 @@
-Research notes on external systems and how they would map onto Statute's
-architecture. A page here records findings and a recommended shape; it does not
-commit Statute to an implementation.
+Findings on external systems and how they would map onto statute's
+architecture. Each page works out the integration shape before any of it is
+built.
 
 ## Notes
 

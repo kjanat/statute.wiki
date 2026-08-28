@@ -1,5 +1,3 @@
-This page mirrors [`docs/comparison.md`](https://github.com/kjanat/statute/blob/master/docs/comparison.md) on `master`. A pinned release may differ; the in-tree copy is authoritative.
-
 A comparison of statute against the three reverse proxies it most often shares a deployment role with. The matrix is honest about gaps — statute is small and deliberately scoped; it will not replace nginx for everyone.
 
 ## Headline differences
