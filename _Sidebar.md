@@ -2,14 +2,14 @@
 
 #### Running it
 
-- [Behind Cloudflare](./Running-behind-Cloudflare)
+- [Behind Cloudflare](./Running-statute-behind-Cloudflare)
 - [Docker label discovery](./Docker-label-discovery)
 - [Observability](./Observability)
 - [Production deployment](./Production-deployment)
 
 #### Choosing it
 
-- [Comparison](./Comparison-with-nginx%2C-Caddy-and-Traefik)
+- [Compared with nginx, Caddy and Traefik](./statute-vs-nginx-Caddy-Traefik)
 
 #### Working on it
 
@@ -18,8 +18,8 @@
 
 ### [Design](./Design)
 
-- [Extension boundaries](./Design%3A-Extension-boundaries)
+- [Extension boundaries](./Extension-boundaries)
 
 ### [Research](./Research)
 
-- [Tailscale integration](./Research%3A-Tailscale-Integration)
+- [Tailscale integration](./Tailscale-integration)

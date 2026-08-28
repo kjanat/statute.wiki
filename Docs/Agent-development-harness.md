@@ -6,14 +6,14 @@ behavior onto the wrong shared object and making the next three PRs pay for it.
 
 Every agent reads:
 
-1. [`AGENTS.md`](https://github.com/kjanat/statute/blob/master/AGENTS.md) — workflow, stop conditions, and review matrix.
-2. [`ARCHITECTURE.md`](https://github.com/kjanat/statute/blob/master/ARCHITECTURE.md) — stable ownership boundaries and runtime
+1. [`AGENTS.md`](https://github.com/kjanat/statute/blob/HEAD/AGENTS.md) — workflow, stop conditions, and review matrix.
+2. [`ARCHITECTURE.md`](https://github.com/kjanat/statute/blob/HEAD/ARCHITECTURE.md) — stable ownership boundaries and runtime
    invariants.
 3. The current issue/PR and current target branch — never stale chat memory.
 
 `CLAUDE.md` points Claude-based runners at the same contract. `.claude/agents` and
-`.agents/agents` both expose the shared [`agents/`](https://github.com/kjanat/statute/tree/master/agents/) role prompts; the
-existing skill symlinks continue to expose [`skills/`](https://github.com/kjanat/statute/tree/master/skills/).
+`.agents/agents` both expose the shared [`agents/`](https://github.com/kjanat/statute/tree/HEAD/agents/) role prompts; the
+existing skill symlinks continue to expose [`skills/`](https://github.com/kjanat/statute/tree/HEAD/skills/).
 
 ## Recommended flow
 

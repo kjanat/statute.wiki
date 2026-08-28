@@ -45,7 +45,7 @@ commit.
 
 ## Running it
 
-- [Running behind Cloudflare](./Running-behind-Cloudflare). Client IP
+- [Running behind Cloudflare](./Running-statute-behind-Cloudflare). Client IP
   attribution, HTTP-01 against DNS-01, the Cloudflare-side settings each one
   needs, and the failure modes.
 - [Docker label discovery](./Docker-label-discovery). The `statute.*` label
@@ -58,7 +58,7 @@ commit.
 
 ## Choosing it
 
-- [Comparison with nginx, Caddy and Traefik](./Comparison-with-nginx%2C-Caddy-and-Traefik).
+- [statute vs nginx, Caddy, Traefik](./statute-vs-nginx-Caddy-Traefik).
   What statute gives up, and when to run something else.
 
 ## Working on it

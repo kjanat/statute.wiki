@@ -4,4 +4,4 @@ argues a position and lists the questions it leaves open.
 
 ## Notes
 
-- [Extension boundaries](./Design%3A-Extension-boundaries)
+- [Extension boundaries](./Extension-boundaries)

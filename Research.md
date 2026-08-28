@@ -4,4 +4,4 @@ built.
 
 ## Notes
 
-- [Tailscale integration for Statute and webserver](./Research%3A-Tailscale-Integration)
+- [Tailscale integration for Statute and webserver](./Tailscale-integration)
