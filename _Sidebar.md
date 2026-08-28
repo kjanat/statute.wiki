@@ -2,4 +2,4 @@
 
 ### Research
 
-- [[Tailscale integration|Research-Tailscale-Integration]]
+- [[Tailscale integration|Tailscale-Integration]]
