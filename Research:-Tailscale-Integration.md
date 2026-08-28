@@ -1,5 +1,3 @@
-# Tailscale Integration for Statute and webserver
-
 ## Executive summary
 
 There is a genuinely strong fit between Tailscale and Statute, but I would **not** make the Tailscale Admin API the center of the integration.

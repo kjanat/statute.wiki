@@ -1,5 +1,5 @@
-### [[Home]]
+### [Home](./Home)
 
-### [[Research]]
+### [Research](./Research)
 
 - [Tailscale integration](./Research%3A-Tailscale-Integration)
