@@ -452,7 +452,7 @@ That gives an extremely important architectural property:
 flowchart LR
     Client["Tailscale peer"] -->|WireGuard connection| T["tailscaled / tsnet"]
     T -->|socket peer| S["Statute"]
-    S -->|WhoIs(remoteAddr, destination)| L["LocalAPI"]
+    S -->|"WhoIs(remoteAddr, destination)"| L["LocalAPI"]
     L -->|node + user/tags + capabilities| S
     S -->|allow / deny| R["HTTP route"]
 ```
