@@ -6,4 +6,4 @@ commit Statute to an implementation.
 
 ## Pages
 
-- [[Tailscale integration for Statute and webserver|Tailscale-Integration]]
+- [Tailscale integration for Statute and webserver](./Research%3A-Tailscale-Integration)

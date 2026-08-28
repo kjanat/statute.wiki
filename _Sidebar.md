@@ -1,5 +1,5 @@
 ### [[Home]]
 
-### Research
+### [[Research]]
 
-- [[Tailscale integration|Tailscale-Integration]]
+- [Tailscale integration](./Research%3A-Tailscale-Integration)
