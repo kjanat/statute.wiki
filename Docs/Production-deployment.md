@@ -156,7 +156,7 @@ If you're on Kubernetes, the container needs `securityContext.capabilities.add: 
 
 statute is fine as the front door, but it also works as a middle layer. Common patterns:
 
-**Cloudflare → statute → backends**: see [docs/cloudflare.md](./Running-statute-behind-Cloudflare). Use `BehindCloudflare()` for client IP attribution.
+**Cloudflare → statute → backends**: use `BehindCloudflare()` for the Cloudflare ACME behavior and `CloudflareTrustedProxy()` for direct-peer-verified client attribution. Only listeners using the managed policy trigger startup and periodic IPv4/IPv6 acquisition; provider cache lifetimes and response age guide refresh timing. Startup failures use an embedded fallback, later failures retain the last valid pair, and both warn. Explicit `TrustedProxy` CIDRs remain available without fetching. Cloudflare account ownership requires separate authentication, and direct connections remain possible. See [Cloudflare deployment and refresh behavior](./Running-statute-behind-Cloudflare#managed-cloudflare-ranges).
 
 **ELB/ALB → statute → backends**: similar to the Cloudflare case, but trust `X-Forwarded-For` instead of `CF-Connecting-IP`. Declare the load balancer's address range as a trusted proxy on the listener — `TrustedProxy("10.0.0.0/8")` (the default header is `X-Forwarded-For`) — and the access log, rate limiter, IP lists, and IP-hash strategy key on the real client IP whenever the direct peer is the LB, while any other peer is attributed by its own address. Use static cert mode in this case (the load balancer terminates TLS).
 
@@ -181,6 +181,7 @@ Before considering a deployment "production":
 - [ ] Metrics listener private. Bind to loopback or a private VLAN. The `pprof` endpoints are debugging gold for an attacker.
 - [ ] AutoTLS storage mode `0700`, owned by the statute user. The account key in there can issue arbitrary certs.
 - [ ] Cloudflare API token (DNS-01 mode) in an env var or secrets manager, never in the binary or config.
+- [ ] Cloudflare client-IP headers are peer-verified on any directly reachable listener. Use `CloudflareTrustedProxy()` for startup and periodic refresh; monitor fallback/refresh warnings. Generate the embedded fallback before release with `make generate-cloudflare-cidrs`, review it, and check with `make check-cloudflare-cidrs`. Runtime range updates do not require a rebuild.
 - [ ] No secrets in the source. The Go config-as-code model makes this tempting; resist. Use env vars (`os.Getenv`) for tokens and credentials.
 - [ ] Downstream TLS policy reviewed. The floor is TLS 1.2 and nothing lowers it, but `statute.TLSPolicy{MinVersion: statute.TLS13}` raises it where every client is modern; pin `CipherSuites` only when a compliance regime names them, since the list applies to TLS 1.2 alone.
 - [ ] Client authentication is fail-closed where required. Use `ClientAuth{Mode: RequireAndVerifyClientCert, CAFiles: ...}`; `TLS007` warns when a softer mode admits an absent or unverified peer. CA files must be readable before startup.
