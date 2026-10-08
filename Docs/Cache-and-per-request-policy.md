@@ -112,6 +112,8 @@ This documents C03 request policy and C04 representation identity in
 selection is covered by the conservative protocol-specific bypass policy.
 Cache's entry, body and allocation bounds are described under
 [Cache capacity](./Production-deployment#cache-capacity); oversized responses stream without
-storage. Origin freshness (C09), Timeout buffering (C19), and Retry request-body
-aggregate retention (C22) remain separate work. See
+storage. [Origin freshness](./Production-deployment#cache-freshness) (C09) uses corrected Age
+and a TTL ceiling. Retry request-body retention (C22) has a separate allocation
+budget; [Timeout buffering](./Production-deployment#timeout-bounds) (C19) has independent
+body and producer limits. See
 [production cache guidance](./Production-deployment) for storage and representation rules.

@@ -166,14 +166,49 @@ with no-store and discarded after delivery. The next request reaches the origin
 again; a supported, successfully rewritten response can then be cached normally.
 
 Cache has finite per-instance entry, body and allocation limits. It does not
-implement per-user caches, conditional revalidation of stored
-entries, or origin freshness calculations. Origin max-age/s-maxage, Date/Age,
-Expires, and stale-response revalidation are not implemented; use it only for responses safe to share for the configured
-TTL under their selected Vary keys. Avoid it for personalized or streaming
+implement per-user caches, conditional revalidation of stored entries or stale
+serving. Use it only for responses safe to share under their selected Vary keys.
+Avoid it for personalized or streaming
 routes. Applications using custom identity headers or request-context identity
 must mark personalized responses private/no-store or omit Cache; arbitrary
 application identity cannot be inferred. Use a suitable cache implementation for
 broader HTTP caching needs.
+
+### Cache freshness
+
+Origin freshness selects the first applicable value: `s-maxage`, `max-age`, then
+`Expires - Date`. The configured TTL is an additional upper bound on local
+residence, starting at the first final response headers. Without explicit origin
+freshness, the configured TTL remains the lifetime. `must-revalidate` does not
+disable fresh hits, but an expired response is never reused, even with
+`stale-while-revalidate` or `stale-if-error`.
+
+Corrected age is the greater of apparent age (`receipt - Date`, at least zero)
+and incoming `Age` plus request/response delay. Buffering, cache residence and
+slow delivery continue consuming freshness; publication does not restart the
+clock. For example, `max-age=60` with `Age: 50` has at most ten seconds left,
+even with `Cache("1h")`. Hits emit the current `Age`; missing `Date` is supplied
+from receipt time. These calculations follow [RFC 9111 section 4.2](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2).
+
+Malformed or duplicate effective freshness values, ambiguous `Date`/`Age`, and
+freshness fields declared as trailers prevent storage without rejecting the
+producer's response. A valid `s-maxage` overrides lower-priority `max-age` and
+`Expires`; invalid selected values do not fall through to a weaker policy.
+
+ETag, Retry and Timeout buffering preserve the producer's original commitment
+time. Changes to committed freshness policy disable storage for the enclosing
+cache request, including discarded Retry attempts; response delivery is unchanged.
+
+Origin and projected route policy both constrain expiry. Setting a longer
+`max-age` or removing origin policy cannot extend its freshness. Setting a shorter
+lifetime can shorten it. Explicit response `Age` or `Date` Set/Add/Remove
+operations bypass every Cache on that route, including fallback and Docker
+routes, to preserve the configured header ownership.
+
+Requests carrying `max-age`, `min-fresh` or `max-stale` bypass lookup and storage;
+the producer handles them. Existing conditional/range/no-cache/no-transform
+bypasses remain unchanged. Request `no-store` prevents new storage but does not
+invalidate an otherwise eligible existing hit.
 
 ### Cache capacity
 
@@ -254,9 +289,44 @@ charge their own copies. These are **not whole-process memory limits**: headers,
 request copies (including Retry's separately capped request body), codec memory,
 allocator overhead and garbage awaiting collection are excluded. Inner Cache or
 Timeout can buffer before the bounded writer sees any bytes. Cache has its own
-independent limits described above. Timeout's internal buffering remains outside
-this body budget. Retry request-body retention has its own budget below. Timeout
-limits remain tracked in [#152](https://github.com/kjanat/statute/issues/152).
+independent limits described above. Timeout owns the separate bounds below.
+Retry request-body retention also has its own budget.
+
+## Timeout bounds
+
+Timeout defaults to **8 MiB per response**, a **64 MiB body-allocation budget**
+and **128 in-flight producers per compiled instance**:
+
+```go
+Timeout("30s").MaxResponseBody("4MiB").BufferBudget("32MiB").MaxInFlight(64)
+```
+
+Body sizes must be positive and the budget must cover the body limit.
+MaxInFlight accepts positive values; zero selects 128 and negative values fail
+resolution. Static, fallback and Docker routes have independent instances.
+Native `statute.timeout` labels use defaults; named code-owned Docker middleware
+can select explicit limits. Export carries all normalized values.
+
+Oversize returns empty 502. Exhausted body budget or producer capacity returns
+empty 503 without queueing. Resource failures carry `Cache-Control: no-store`
+and discard producer headers, body and trailers. An outer Retry retains its
+configured failure policy. Ordinary deadline expiry remains 503 with
+`request timed out`; parent cancellation returns empty 503.
+
+A timed-out handler that ignores cancellation keeps its producer slot and body
+charge until it actually exits. Successful buffers remain charged throughout
+downstream replay, and growth charges old and replacement allocations together.
+Late deadline writes return `http.ErrHandlerTimeout`; cancelled writes return
+the context error. Inner Retry request-body leases survive the same late-producer
+lifetime. Producer header maps, other buffers, codecs and process RSS are outside
+these body limits. Cancellation cannot forcibly terminate application code.
+
+Timeout does not stream, flush or hijack. HTTP/2 `Push` returns
+`http.ErrNotSupported` immediately, including when the downstream writer supports
+push: forwarding it could block deadline return or use a writer after its request
+has finished. Successful responses preserve trailers; informational statuses are
+discarded until the final status. Empty completion remains 200. Application panics
+and unrelated proxy aborts propagate while Timeout is waiting for the producer.
 
 ## Retry request-buffer limits
 
@@ -281,7 +351,8 @@ status code or retry; response-budget 502/503 failures remain separate. A reques
 body read error still returns 400. Non-idempotent and streaming/upgrade exclusions
 continue to bypass request buffering.
 Streaming fallback keeps its EOF trailer values attached to the body through
-BodyLimit and native proxy/rewrite clones; upstream framing rules are unchanged.
+BodyLimit and native proxy/rewrite clones. Native forwarding selects streaming
+framing when the body can carry trailers, as described below.
 
 The allocation stays charged through all attempts and final response delivery.
 If an inner Timeout returns before its producer stops, that producer retains a
@@ -299,6 +370,32 @@ Static, fallback and Docker middleware use the same normalized
 have independent budgets, including routes sharing one backend pool. These limits
 cover Retry-owned body allocations; incoming transport buffers and arbitrary
 custom-handler allocations remain separate.
+
+## Live request trailers
+
+Statute preserves transport-exposed request trailers through listener context
+wrappers, path rewriting, Timeout, ETag, BodyLimit and Retry. Read the body to
+successful EOF before consulting `Request.Trailer`. Partial reads, read errors
+and closing an unread body do not publish final values. Statute does not consume
+input early to discover trailer names or values.
+
+Native `ProxyTo` routes, including Docker routes and the private rewrite
+experiment, preserve those trailers on their outgoing request. That private
+request uses streaming framing for trailer-capable bodies: chunked HTTP/1 or
+HTTP/2 trailing HEADERS, including empty HTTP/3 input with Content-Length: 0.
+Incoming ContentLength and transfer encoding stay unchanged for handlers and
+cache admission. HTTP/3 continues to bypass Cache as tracked in #165.
+
+Unannounced fields are forwarded on the wire, but the receiving application may
+not expose them: Go's HTTP/2 server makes only announced trailer names available
+to handlers. Declare trailer names when the receiving application requires it.
+Likewise, Statute cannot recover fields its ingress transport never exposes.
+
+Trailer ownership follows the body. A custom handler replacing the body must
+provide the replacement's own trailer/framing semantics. A custom proxy supplied
+through `Handle` owns its request cloning and transport; unlike native `ProxyTo`,
+it must itself preserve live trailers when deep-cloning a request with a shared
+body. Do not copy trailer fields into ordinary headers to work around this.
 
 ## Body-derived ETags
 
