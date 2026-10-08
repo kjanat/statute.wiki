@@ -22,6 +22,24 @@ existing skill symlinks continue to expose [`skills/`](https://github.com/kjanat
 
 ## Recommended flow
 
+### CI merge gate
+
+The required `ci gate` waits for every job in the PR's main CI workflow,
+including the complete dynamically discovered fuzz matrix and both reusable
+research workflows. A path selector uses the exact PR base/head commits to
+select rewrite, Binaryen and read-only label validation. Unselected lanes may
+skip; selected lanes must succeed. Missing selection, failed discovery,
+cancellation and unexpected skipping fail the gate. Documentation-only PRs do
+not run the expensive research matrices.
+
+`scripts/ci-gate.test.mjs` verifies that every CI job is a gate dependency.
+When adding a job, update the gate and its validator together. `CodeQL gate`
+covers its complete language matrix. Tests also require every standalone PR
+workflow to declare its merge gate.
+Comment Cop and registered external security checks remain separately required.
+Push-only publication and manually started experiments are separate workflows.
+Enable auto-merge for the reviewed head without bypassing the ruleset.
+
 ### 1. Freeze the change contract
 
 Run:
