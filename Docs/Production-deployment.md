@@ -62,9 +62,10 @@ come before named chains in label order. An unsafe Docker combination refuses
 that router without affecting siblings. Disabled caches (`Cache("0s")`) do not
 impose this restriction. Middleware declaration order otherwise stays unchanged.
 `RequestID()` must likewise precede every enabled Cache. It runs on each request
-and Cache selects variants using already-mapped headers. Origin response headers
-can still overwrite its response ID, including during cache replay; response-ID
-ownership is tracked separately in [#152](https://github.com/kjanat/statute/issues/152).
+and Cache selects variants using already-mapped headers. RequestID owns its
+response field at commitment, including cache replay; explicit route response-header
+operations retain outer precedence. See [request identity](./Request-identity) for
+the complete reserved output set and the Authorization/Cookie exceptions.
 Place RateLimit
 before Cache to limit every request, or after Cache to limit only misses; both
 orders are supported. Routes that require custom authorization inside `Handle`
@@ -91,6 +92,11 @@ requests cannot consume or replace a warm anonymous entry. Responses containing
 `Set-Cookie` or `Cache-Control: private` are never stored. Qualified `private`
 directives also prohibit the entire entry; Cache does not strip named fields to
 make a private response shareable.
+Requests with a presented TLS client certificate or verified client chain also
+bypass lookup and storage, including optional or application-verified certificates.
+An application's certificate-specific response cannot populate or consume an
+anonymous entry. HTTPS requests without client certificates remain cacheable.
+This does not change listener-owned TLS authentication or create per-user caches.
 Response `no-cache`, including qualified forms such as `no-cache="X-Secret"`,
 also prevents storage. Responses are delivered unchanged; Cache does not perform
 the validation required for subsequent reuse. The rule applies to both origin
@@ -182,8 +188,8 @@ An aborted handler propagates its panic without finishing a compressed stream.
 
 Routes using enabled `Compress(...)` must not Set/Add/Remove the response `Content-Encoding`
 header: compression owns that metadata for the bytes it generates or preserves.
-`RequestID().Header("Content-Encoding")` is also rejected because it writes the
-response header, including when its value comes from an inbound header.
+`RequestID().Header("Content-Encoding")` is always rejected, including without
+compression, as part of its reserved output-header policy.
 Resolve rejects these combinations in either declaration order, including fallback
 routes and Docker middleware definitions. Docker also validates the complete chain
 after combining defaults, named middleware, and label hints; a conflicting route
