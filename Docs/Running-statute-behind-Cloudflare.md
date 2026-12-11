@@ -57,7 +57,7 @@ For request handling: every request to the origin arrives via Cloudflare's IP ra
 
 1. **Drops `acme-tls/1` from the listener's ALPN advertisement.** autocert's TLS config normally lists `["h2", "http/1.1", "acme-tls/1"]`. Behind Cloudflare we want `["h2", "http/1.1"]`, because a validator that negotiates `acme-tls/1` against the origin never gets there — Cloudflare terminates the handshake at the edge.
 
-   Dropping the protocol does not stop autocert from _attempting_ the challenge. `Manager.supportedChallengeTypes` hard-codes `tls-alpn-01` first (`http-01` is appended only once `HTTPHandler` has been installed, which statute does only when the config has a plain HTTP listener), and `verifyRFC` picks the first supported type on a freshly created order. Suppressing the ALPN entry therefore turns the TLS-ALPN-01 attempt into a _failure_ rather than a hang: one invalid authorization and one abandoned order per issuance, after which `verifyRFC` loops, opens a **new** order, and tries HTTP-01 — which only exists as a fallback if a plain HTTP listener is in the config.
+   Dropping the protocol does not stop autocert from *attempting* the challenge. `Manager.supportedChallengeTypes` hard-codes `tls-alpn-01` first (`http-01` is appended only once `HTTPHandler` has been installed, which statute does only when the config has a plain HTTP listener), and `verifyRFC` picks the first supported type on a freshly created order. Suppressing the ALPN entry therefore turns the TLS-ALPN-01 attempt into a *failure* rather than a hang: one invalid authorization and one abandoned order per issuance, after which `verifyRFC` loops, opens a **new** order, and tries HTTP-01 — which only exists as a fallback if a plain HTTP listener is in the config.
 
    To skip the burned attempt entirely, pin the source with `.HTTP01()`. A pinned source issues through statute's in-tree ACME manager, which only ever attempts HTTP-01: no `acme-tls/1` advertisement, no failed validation, no extra order. Behind Cloudflare that is the recommended configuration; `BehindCloudflare()` still matters for client-IP attribution, and for any unpinned source on the listener.
 2. **Tags the request context.** A small middleware sets a context key on every request received on this listener. `clientIP()` reads it and returns `CF-Connecting-IP` (or `True-Client-IP` as a fallback) instead of `r.RemoteAddr` and `X-Forwarded-For`. CF-Connecting-IP is populated by Cloudflare's edge and is not user-controllable on the path through the proxy.
@@ -129,9 +129,9 @@ Place this in your application's package, replacing `vX.Y.Z` with a pinned Statu
 package main
 
 import (
-    _ "embed"
+	_ "embed"
 
-    "statute.kjanat.dev"
+	"statute.kjanat.dev"
 )
 
 //go:generate go run statute.kjanat.dev/cmd/cloudflare-snapshot@vX.Y.Z -out cloudflare.json
@@ -140,7 +140,7 @@ import (
 var cloudflareFallback []byte
 
 func cloudflarePolicy() *statute.TrustedProxyConfig {
-    return statute.CloudflareTrustedProxy().FallbackSnapshot(cloudflareFallback)
+	return statute.CloudflareTrustedProxy().FallbackSnapshot(cloudflareFallback)
 }
 ```
 

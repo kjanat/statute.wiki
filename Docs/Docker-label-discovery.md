@@ -527,7 +527,7 @@ named `RequestBuffer` policy and server-wide `Config.RequestBuffers` resources.
 
 ### Label-referenced middleware
 
-Traefik middleware _definitions_ don't exist here — labels never define
+Traefik middleware *definitions* don't exist here — labels never define
 middleware. Instead, code registers named chains and labels select them:
 
 ```go

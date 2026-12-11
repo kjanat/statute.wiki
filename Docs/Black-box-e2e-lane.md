@@ -68,11 +68,11 @@ resolved endpoint for the run. This prevents topology and container operations
 from silently targeting different daemons.
 
 ```sh
-make test-e2e                 # the four-topology smoke matrix
-make test-e2e-regression      # smoke + the deterministic regression set (PR gate)
-make test-e2e-soak            # the stress/soak tier
-make test-e2e E2E_REPEAT=20   # the orphan/collision audit
-make e2e-clean                # recover from a killed run
+make test-e2e               # the four-topology smoke matrix
+make test-e2e-regression    # smoke + the deterministic regression set (PR gate)
+make test-e2e-soak          # the stress/soak tier
+make test-e2e E2E_REPEAT=20 # the orphan/collision audit
+make e2e-clean              # recover from a killed run
 ```
 
 `E2E_REPEAT` (default `1`) multiplies the smoke matrix via `go test

@@ -61,7 +61,7 @@ Across the nine loop-shape/interruption combinations at each thread count:
 
 The scheduling column is essential: after guest entry, the host waits a nominal
 millisecond before requesting cancellation. With one execution thread, it
-typically resumed about 19 ms late. Fast termination _after_ the request does
+typically resumed about 19 ms late. Fast termination *after* the request does
 not establish a one-millisecond timeout guarantee. The warm-up notification
 does not prove the exact guest instruction interrupted. These bounded samples
 on a shared machine cannot establish a hard realtime guarantee or production SLA.

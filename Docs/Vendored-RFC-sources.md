@@ -18,10 +18,10 @@ HTTP/2 (9113), HTTP/3 (9114), and digest fields (9530). In particular:
 From the repository root, using the existing Node tooling:
 
 ```sh
-make vendor-rfcs                     # refresh all already-vendored RFCs
-make vendor-rfcs RFCS="9110 9111"     # fetch or refresh selected RFCs
-make check-rfcs                      # verify local bytes, without network access
-make test-rfcs                       # test the tooling, without network access
+make vendor-rfcs                  # refresh all already-vendored RFCs
+make vendor-rfcs RFCS="9110 9111" # fetch or refresh selected RFCs
+make check-rfcs                   # verify local bytes, without network access
+make test-rfcs                    # test the tooling, without network access
 ```
 
 `scripts/vendor-rfcs.mjs` resolves its default directory relative to itself.
