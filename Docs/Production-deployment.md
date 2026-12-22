@@ -527,9 +527,10 @@ capacity becomes an empty 503.
 The middleware removes `Accept-Encoding` from the request that its inner handlers
 receive. An error body that still arrives encoded becomes an empty 502.
 A changed body gets a new `Content-Length` and loses its validator, digests and
-trailers. HEAD errors omit the same fields. The pattern applies to bodies only;
-use the response-header operations for headers. An invalid pattern, or one that
-matches empty text, fails at startup.
+trailers. HEAD errors omit the same fields. Inside `ETag`, which renders HEAD as
+GET, a HEAD error carries the headers of the redacted GET error. The pattern
+applies to bodies only; use the response-header operations for headers. An
+invalid pattern, or one that matches empty text, fails at startup.
 
 Declare it after `Compress`, which encodes the redacted body. Inside `Retry`, it runs
 for each attempt.
