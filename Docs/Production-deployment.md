@@ -506,6 +506,34 @@ representation stages. A render error/panic publishes no generated validator or
 partial buffered content. Choose streaming delivery without ETag when buffering
 or HEAD rendering cost is undesirable.
 
+## Error-body redaction
+
+`RedactErrorBody(pattern, replacement)` replaces every match of an RE2 pattern in
+4xx and 5xx response bodies. An upstream can name the proxy's own public address
+in an error. This route hides it:
+
+```go
+statute.Match("/*").Host("api.example.com").ProxyTo("github").With(
+    statute.RedactErrorBody(`(API rate limit exceeded for )[0-9a-f.:]*[0-9a-f]`, "${1}this proxy"),
+)
+```
+
+Responses below 400 and protocol upgrades pass through and keep streaming.
+Error responses are buffered up to 8 MiB each and 64 MiB per middleware instance.
+The redacted body counts toward the same limits. A larger body, before or after
+redaction, or one with more than 4096 matches becomes an empty 502. Exhausted
+capacity becomes an empty 503.
+
+The middleware removes `Accept-Encoding` from the request that its inner handlers
+receive. An error body that still arrives encoded becomes an empty 502.
+A changed body gets a new `Content-Length` and loses its validator, digests and
+trailers. HEAD errors omit the same fields. The pattern applies to bodies only;
+use the response-header operations for headers. An invalid pattern, or one that
+matches empty text, fails at startup.
+
+Declare it after `Compress`, which encodes the redacted body. Inside `Retry`, it runs
+for each attempt.
+
 ## Traefik-compatible response encoding
 
 `EncodeResponse(EncodingPolicy{...})` encodes responses with gzip, Brotli or
