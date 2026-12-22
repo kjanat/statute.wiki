@@ -412,6 +412,8 @@ Native `ProxyTo` routes, including Docker routes and the private rewrite
 experiment, preserve those trailers on their outgoing request. That private
 request uses streaming framing for trailer-capable bodies: chunked HTTP/1 or
 HTTP/2 trailing HEADERS, including empty HTTP/3 input with Content-Length: 0.
+An empty HTTP/2 request that declares no trailers reaches the upstream without
+body framing.
 Incoming ContentLength and transfer encoding stay unchanged for handlers and
 cache admission. HTTP/3 continues to bypass Cache as tracked in #165.
 
